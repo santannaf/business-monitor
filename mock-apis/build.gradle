@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'santannaf.monitor.mockapis'
+version = '0.0.1'
+description = 'Local HTTP mocks for business-monitor endpoints'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+application {
+    mainClass = 'santannaf.monitor.mockapis.MockApisApplication'
+    applicationDefaultJvmArgs = ['-Dfile.encoding=UTF-8']
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

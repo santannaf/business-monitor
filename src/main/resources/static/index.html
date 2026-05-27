@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business Monitor</title>
+    <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-header__brand">
+            <span class="app-header__title" id="application-name">Business Monitor</span>
+            <span class="app-header__refresh" id="refresh-indicator">Auto-refresh: --s</span>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar__search">
+                <label for="search-input" class="visually-hidden">Buscar</label>
+                <input type="search" id="search-input" placeholder="Buscar por nome ou descrição..." autocomplete="off" />
+            </div>
+            <nav class="sidebar__teams">
+                <h2 class="sidebar__heading">Times</h2>
+                <ul id="team-list" class="team-list">
+                    <li class="team-list__item team-list__item--all" data-team="" tabindex="0">
+                        <span class="team-list__name">Todos</span>
+                        <span class="team-list__count" id="team-count-all">0</span>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <section class="cards" id="cards-grid" aria-live="polite">
+                <p class="cards__empty" id="cards-empty">Carregando monitorias...</p>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal" id="details-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal__backdrop" id="modal-backdrop"></div>
+        <div class="modal__content" role="document">
+            <button type="button" class="modal__close" id="modal-close" aria-label="Fechar">&times;</button>
+            <h2 class="modal__title" id="modal-title">Detalhes</h2>
+            <dl class="modal__details" id="modal-details"></dl>
+            <button type="button" class="modal__execute" id="modal-execute">Executar novamente</button>
+        </div>
+    </div>
+
+    <script src="/js/app.js" defer></script>
+</body>
+</html>

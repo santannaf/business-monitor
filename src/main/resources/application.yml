@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: business-monitor
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+business-monitor:
+  dashboard:
+    refresh-interval-seconds: 60
+    application-name: Business Monitor
+  scheduler:
+    time-zone: America/Sao_Paulo
+  monitors:
+    - id: saldo-alocado-conciliacao-diaria
+      team: Saldo Alocado
+      name: Conciliação Diária
+      description: Valida se a conciliação diária foi executada corretamente
+      enabled: true
+      severity: URGENT
+      schedule:
+        cron: "0 */1 * * * *"
+      request:
+        method: GET
+        url: http://localhost:9090/mock/saldo-alocado/conciliacao
+        connect-timeout-millis: 2000
+        read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        json-path: $.status
+        operator: EQUALS
+        expected-value: OK
+    - id: ordens-nao-processadas
+      team: Ordens
+      name: Compra Venda não processadas
+      description: Valida se existem ordens paradas sem processamento
+      enabled: true
+      severity: ALERT
+      schedule:
+        cron: "0 */1 * * * *"
+      request:
+        method: GET
+        url: http://localhost:9090/mock/orders/unprocessed
+        connect-timeout-millis: 2000
+        read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        json-path: $.unprocessedCount
+        operator: EQUALS
+        expected-value: "0"
+    - id: dividendos-conciliacao-valores-pagos
+      team: Dividendos
+      name: Conciliação Valores Pagos
+      description: Valida se os valores de dividendos foram conciliados
+      enabled: true
+      severity: ALERT
+      schedule:
+        cron: "0 */5 * * * *"
+      request:
+        method: GET
+        url: http://localhost:9090/mock/dividends/reconciliation
+        connect-timeout-millis: 2000
+        read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        json-path: $.healthy
+        operator: EQUALS
+        expected-value: "true"
+    - id: oms-sessoes-fix
+      team: OMS
+      name: Estado das Sessões FIX
+      description: Valida se as sessões FIX estão saudáveis
+      enabled: true
+      severity: URGENT
+      schedule:
+        cron: "0 */1 * * * *"
+      request:
+        method: GET
+        url: http://localhost:9090/mock/oms/fix-sessions
+        connect-timeout-millis: 2000
+        read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        json-path: $.disconnectedSessions
+        operator: EQUALS
+        expected-value: "0"
