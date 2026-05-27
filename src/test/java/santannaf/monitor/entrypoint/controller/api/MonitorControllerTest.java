@@ -2,7 +2,7 @@ package santannaf.monitor.entrypoint.controller.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import santannaf.monitor.entities.DashboardConfig;
@@ -15,6 +15,7 @@ import santannaf.monitor.entities.MonitorStatus;
 import santannaf.monitor.entities.MonitorView;
 import santannaf.monitor.entities.TeamSummary;
 import santannaf.monitor.entities.ValidationOperator;
+import santannaf.monitor.entities.ValidationPlan;
 import santannaf.monitor.entities.ValidationRule;
 import santannaf.monitor.exceptions.MonitorNotFoundException;
 import santannaf.monitor.usecases.ExecuteMonitorUseCase;
@@ -99,7 +100,18 @@ class MonitorControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("m1"))
                 .andExpect(jsonPath("$.cron").value("0 * * * * *"))
-                .andExpect(jsonPath("$.expectedHttpStatus").value(200));
+                .andExpect(jsonPath("$.expectedHttpStatus").value(200))
+                .andExpect(jsonPath("$.requests.length()").value(1))
+                .andExpect(jsonPath("$.requests[0].id").value("primary"))
+                .andExpect(jsonPath("$.requests[0].url").value("http://service.local/api/health"))
+                .andExpect(jsonPath("$.rules.length()").value(1))
+                .andExpect(jsonPath("$.rules[0].source").value("primary"))
+                .andExpect(jsonPath("$.rules[0].jsonPath").value("$.status"))
+                .andExpect(jsonPath("$.rules[0].operator").value("EQUALS"))
+                .andExpect(jsonPath("$.rules[0].expectedValue").value("OK"))
+                .andExpect(jsonPath("$.method").doesNotExist())
+                .andExpect(jsonPath("$.url").doesNotExist())
+                .andExpect(jsonPath("$.jsonPath").doesNotExist());
     }
 
     @Test
@@ -172,8 +184,8 @@ class MonitorControllerTest {
                 enabled,
                 severity,
                 new MonitorSchedule("0 * * * * *", ZoneId.of("UTC")),
-                new HttpRequestDefinition("GET", "http://service.local/api/health", 1000, 2000),
-                new ValidationRule(200, "$.status", ValidationOperator.EQUALS, "OK")
+                List.of(new HttpRequestDefinition("primary", "GET", "http://service.local/api/health", 1000, 2000)),
+                new ValidationPlan(200, List.of(new ValidationRule("primary", "$.status", ValidationOperator.EQUALS, "OK", null, null)))
         );
     }
 

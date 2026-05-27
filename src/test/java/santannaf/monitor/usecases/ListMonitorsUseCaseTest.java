@@ -109,7 +109,7 @@ class ListMonitorsUseCaseTest {
                 true,
                 MonitorSeverity.URGENT,
                 null,
-                null,
+                List.of(),
                 null
         );
     }

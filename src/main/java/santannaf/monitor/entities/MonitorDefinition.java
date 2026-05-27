@@ -1,5 +1,7 @@
 package santannaf.monitor.entities;
 
+import java.util.List;
+
 public record MonitorDefinition(
         String id,
         String team,
@@ -8,7 +10,10 @@ public record MonitorDefinition(
         boolean enabled,
         MonitorSeverity severity,
         MonitorSchedule schedule,
-        HttpRequestDefinition request,
-        ValidationRule validation
+        List<HttpRequestDefinition> requests,
+        ValidationPlan validation
 ) {
+    public MonitorDefinition {
+        requests = requests == null ? List.of() : List.copyOf(requests);
+    }
 }

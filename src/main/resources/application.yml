@@ -28,16 +28,18 @@ business-monitor:
       severity: URGENT
       schedule:
         cron: "0 */1 * * * *"
-      request:
-        method: GET
-        url: http://localhost:9090/mock/saldo-alocado/conciliacao
-        connect-timeout-millis: 2000
-        read-timeout-millis: 5000
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/saldo-alocado/conciliacao
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
       validation:
         expected-http-status: 200
-        json-path: $.status
-        operator: EQUALS
-        expected-value: OK
+        rules:
+          - json-path: $.status
+            operator: EQUALS
+            expected-value: OK
     - id: ordens-nao-processadas
       team: Ordens
       name: Compra Venda não processadas
@@ -46,16 +48,18 @@ business-monitor:
       severity: ALERT
       schedule:
         cron: "0 */1 * * * *"
-      request:
-        method: GET
-        url: http://localhost:9090/mock/orders/unprocessed
-        connect-timeout-millis: 2000
-        read-timeout-millis: 5000
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/orders/unprocessed
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
       validation:
         expected-http-status: 200
-        json-path: $.unprocessedCount
-        operator: EQUALS
-        expected-value: "0"
+        rules:
+          - json-path: $.unprocessedCount
+            operator: EQUALS
+            expected-value: "0"
     - id: dividendos-conciliacao-valores-pagos
       team: Dividendos
       name: Conciliação Valores Pagos
@@ -64,16 +68,18 @@ business-monitor:
       severity: ALERT
       schedule:
         cron: "0 */5 * * * *"
-      request:
-        method: GET
-        url: http://localhost:9090/mock/dividends/reconciliation
-        connect-timeout-millis: 2000
-        read-timeout-millis: 5000
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/dividends/reconciliation
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
       validation:
         expected-http-status: 200
-        json-path: $.healthy
-        operator: EQUALS
-        expected-value: "true"
+        rules:
+          - json-path: $.healthy
+            operator: EQUALS
+            expected-value: "true"
     - id: oms-sessoes-fix
       team: OMS
       name: Estado das Sessões FIX
@@ -82,13 +88,87 @@ business-monitor:
       severity: URGENT
       schedule:
         cron: "0 */1 * * * *"
-      request:
-        method: GET
-        url: http://localhost:9090/mock/oms/fix-sessions
-        connect-timeout-millis: 2000
-        read-timeout-millis: 5000
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/oms/fix-sessions
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
       validation:
         expected-http-status: 200
-        json-path: $.disconnectedSessions
-        operator: EQUALS
-        expected-value: "0"
+        rules:
+          - json-path: $.disconnectedSessions
+            operator: EQUALS
+            expected-value: "0"
+    - id: instancias-array-validation
+      team: Plataforma
+      name: Instâncias ativas (array mode)
+      description: Valida que todas as instâncias do array estão com state ACTIVE
+      enabled: true
+      severity: ALERT
+      schedule:
+        cron: "0 */1 * * * *"
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/array-validation
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        rules:
+          - json-path: $.content[*].state
+            operator: EQUALS
+            expected-value: ACTIVE
+            array-mode: ALL
+    - id: cross-api-validate-items
+      team: Plataforma
+      name: Comparação entre duas APIs
+      description: Valida se ITEM_ONE da primeira API é igual a ITEM_TWO da segunda API
+      enabled: true
+      severity: ALERT
+      schedule:
+        cron: "0 */1 * * * *"
+      requests:
+        - id: one
+          method: GET
+          url: http://localhost:9090/mock/validate-one
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
+        - id: two
+          method: GET
+          url: http://localhost:9090/mock/validate-two
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        rules:
+          - source: one
+            json-path: $.ITEM_ONE
+            operator: EQUALS
+            compare:
+              source: two
+              json-path: $.ITEM_TWO
+    - id: multi-rule-single-response
+      team: Plataforma
+      name: Multi-rule single response
+      description: Valida dois campos em uma única resposta com rules independentes
+      enabled: true
+      severity: ALERT
+      schedule:
+        cron: "0 */1 * * * *"
+      requests:
+        - id: primary
+          method: GET
+          url: http://localhost:9090/mock/multi-validation
+          connect-timeout-millis: 2000
+          read-timeout-millis: 5000
+      validation:
+        expected-http-status: 200
+        rules:
+          - json-path: $.ITEM_A
+            operator: EQUALS
+            expected-value: OK
+          - json-path: $.ITEM_B
+            operator: EQUALS
+            expected-value: OK

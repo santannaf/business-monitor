@@ -43,7 +43,7 @@ class HttpMonitorDataProviderIT {
                         .withHeader("Content-Type", "application/json")
                         .withBody("{\"status\":\"OK\"}")));
         HttpRequestDefinition request = new HttpRequestDefinition(
-                "GET", url("/health"), 1000, 2000);
+                "primary", "GET", url("/health"), 1000, 2000);
 
         HttpResponseSnapshot snapshot = provider.execute(request);
 
@@ -56,7 +56,7 @@ class HttpMonitorDataProviderIT {
         wireMockServer.stubFor(WireMock.get("/down")
                 .willReturn(WireMock.aResponse().withStatus(500).withBody("{\"error\":\"boom\"}")));
         HttpRequestDefinition request = new HttpRequestDefinition(
-                "GET", url("/down"), 1000, 2000);
+                "primary", "GET", url("/down"), 1000, 2000);
 
         HttpResponseSnapshot snapshot = provider.execute(request);
 
@@ -69,7 +69,7 @@ class HttpMonitorDataProviderIT {
         wireMockServer.stubFor(WireMock.get("/slow")
                 .willReturn(WireMock.aResponse().withStatus(200).withFixedDelay(1500).withBody("{}")));
         HttpRequestDefinition request = new HttpRequestDefinition(
-                "GET", url("/slow"), 500, 200);
+                "primary", "GET", url("/slow"), 500, 200);
 
         assertThatThrownBy(() -> provider.execute(request))
                 .isInstanceOf(MonitorHttpTimeoutException.class);
@@ -82,7 +82,7 @@ class HttpMonitorDataProviderIT {
             freePort = socket.getLocalPort();
         }
         HttpRequestDefinition request = new HttpRequestDefinition(
-                "GET", "http://127.0.0.1:" + freePort + "/x", 500, 500);
+                "primary", "GET", "http://127.0.0.1:" + freePort + "/x", 500, 500);
 
         assertThatThrownBy(() -> provider.execute(request))
                 .isInstanceOf(MonitorHttpConnectionException.class);

@@ -1,0 +1,126 @@
+:root {
+    color-scheme: light dark;
+
+    --color-bg: #f5f7fb;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #ffffff;
+    --color-surface-muted: #eef1f6;
+    --color-text: #0f1729;
+    --color-text-muted: #5a6478;
+    --color-text-subtle: #8993a4;
+    --color-border: #dfe4ec;
+    --color-border-strong: #c2c9d6;
+    --color-focus: #3b82f6;
+
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-soft: #dbeafe;
+    --color-primary-contrast: #ffffff;
+
+    --color-status-ok: #15803d;
+    --color-status-ok-soft: #dcfce7;
+    --color-status-ok-border: #86efac;
+    --color-status-not-ok: #b91c1c;
+    --color-status-not-ok-soft: #fee2e2;
+    --color-status-not-ok-border: #fca5a5;
+    --color-status-awaiting: #6b7280;
+    --color-status-awaiting-soft: #f1f5f9;
+    --color-status-awaiting-border: #cbd5e1;
+
+    --color-severity-urgent: #dc2626;
+    --color-severity-urgent-soft: #fee2e2;
+    --color-severity-urgent-text: #7f1d1d;
+    --color-severity-alert: #d97706;
+    --color-severity-alert-soft: #fef3c7;
+    --color-severity-alert-text: #78350f;
+
+    --color-shimmer-base: #e2e8f0;
+    --color-shimmer-highlight: #f1f5f9;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+    --space-9: 56px;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    --font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-family-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --font-size-xs: 0.72rem;
+    --font-size-sm: 0.82rem;
+    --font-size-base: 0.92rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.15rem;
+    --font-size-xl: 1.35rem;
+    --font-size-2xl: 1.6rem;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1.25;
+    --line-height-base: 1.5;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.18);
+    --shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.35);
+
+    --transition-fast: 120ms ease;
+    --transition-base: 180ms ease;
+
+    --layout-max-width: 1440px;
+    --sidebar-width-desktop: 268px;
+    --sidebar-width-tablet: 220px;
+    --header-height: 64px;
+}
+
+[data-theme="dark"] {
+    --color-bg: #0b1120;
+    --color-surface: #111a2e;
+    --color-surface-elevated: #16213b;
+    --color-surface-muted: #1a253f;
+    --color-text: #e6ecf5;
+    --color-text-muted: #94a3b8;
+    --color-text-subtle: #64748b;
+    --color-border: #1f2a44;
+    --color-border-strong: #2c3a5c;
+    --color-focus: #60a5fa;
+
+    --color-primary: #3b82f6;
+    --color-primary-hover: #60a5fa;
+    --color-primary-soft: rgba(59, 130, 246, 0.18);
+    --color-primary-contrast: #0b1120;
+
+    --color-status-ok: #4ade80;
+    --color-status-ok-soft: rgba(34, 197, 94, 0.14);
+    --color-status-ok-border: rgba(34, 197, 94, 0.45);
+    --color-status-not-ok: #f87171;
+    --color-status-not-ok-soft: rgba(248, 113, 113, 0.16);
+    --color-status-not-ok-border: rgba(248, 113, 113, 0.5);
+    --color-status-awaiting: #94a3b8;
+    --color-status-awaiting-soft: rgba(148, 163, 184, 0.12);
+    --color-status-awaiting-border: rgba(148, 163, 184, 0.35);
+
+    --color-severity-urgent: #f87171;
+    --color-severity-urgent-soft: rgba(248, 113, 113, 0.18);
+    --color-severity-urgent-text: #fecaca;
+    --color-severity-alert: #fbbf24;
+    --color-severity-alert-soft: rgba(251, 191, 36, 0.16);
+    --color-severity-alert-text: #fcd34d;
+
+    --color-shimmer-base: #1a253f;
+    --color-shimmer-highlight: #25324f;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6);
+    --shadow-focus: 0 0 0 3px rgba(96, 165, 250, 0.45);
+}

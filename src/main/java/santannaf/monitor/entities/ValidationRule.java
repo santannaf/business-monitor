@@ -1,9 +1,11 @@
 package santannaf.monitor.entities;
 
 public record ValidationRule(
-        int expectedHttpStatus,
+        String source,
         String jsonPath,
         ValidationOperator operator,
-        String expectedValue
+        String expectedValue,
+        ArrayMode arrayMode,
+        CompareReference compare
 ) {
 }

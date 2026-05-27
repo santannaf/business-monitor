@@ -6,12 +6,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import santannaf.monitor.entities.CompareReference;
 import santannaf.monitor.entities.DashboardConfig;
+import santannaf.monitor.entities.HttpRequestDefinition;
 import santannaf.monitor.entities.MonitorCurrentState;
 import santannaf.monitor.entities.MonitorDefinition;
 import santannaf.monitor.entities.MonitorView;
+import santannaf.monitor.entities.ValidationPlan;
+import santannaf.monitor.entities.ValidationRule;
 import santannaf.monitor.entrypoint.controller.api.dto.DashboardConfigResponse;
+import santannaf.monitor.entrypoint.controller.api.dto.MonitorCompareResponse;
 import santannaf.monitor.entrypoint.controller.api.dto.MonitorDetailResponse;
+import santannaf.monitor.entrypoint.controller.api.dto.MonitorRequestResponse;
+import santannaf.monitor.entrypoint.controller.api.dto.MonitorRuleResponse;
 import santannaf.monitor.entrypoint.controller.api.dto.MonitorSummaryResponse;
 import santannaf.monitor.entrypoint.controller.api.dto.TeamSummaryResponse;
 import santannaf.monitor.usecases.ExecuteMonitorUseCase;
@@ -88,6 +95,7 @@ public class MonitorController {
     private static MonitorDetailResponse toDetail(MonitorView view) {
         MonitorDefinition definition = view.definition();
         MonitorCurrentState state = view.state();
+        ValidationPlan plan = definition.validation();
         return new MonitorDetailResponse(
                 definition.id(),
                 definition.team(),
@@ -96,20 +104,50 @@ public class MonitorController {
                 definition.severity(),
                 definition.enabled(),
                 definition.schedule() != null ? definition.schedule().cron() : null,
-                definition.request() != null ? definition.request().method() : null,
-                definition.request() != null ? definition.request().url() : null,
-                definition.request() != null ? definition.request().connectTimeoutMillis() : 0,
-                definition.request() != null ? definition.request().readTimeoutMillis() : 0,
-                definition.validation() != null ? definition.validation().expectedHttpStatus() : 0,
-                definition.validation() != null ? definition.validation().jsonPath() : null,
-                definition.validation() != null && definition.validation().operator() != null
-                        ? definition.validation().operator().name() : null,
-                definition.validation() != null ? definition.validation().expectedValue() : null,
+                plan != null ? plan.expectedHttpStatus() : 0,
+                toRequestResponses(definition.requests()),
+                plan != null ? toRuleResponses(plan.rules()) : List.of(),
                 state.status(),
                 state.awaitingFirstExecution(),
                 state.lastExecutionAt(),
                 state.durationMillis(),
                 state.message(),
                 state.errorMessage());
+    }
+
+    private static List<MonitorRequestResponse> toRequestResponses(List<HttpRequestDefinition> requests) {
+        if (requests == null) {
+            return List.of();
+        }
+        return requests.stream()
+                .map(request -> new MonitorRequestResponse(
+                        request.id(),
+                        request.method(),
+                        request.url(),
+                        request.connectTimeoutMillis(),
+                        request.readTimeoutMillis()))
+                .toList();
+    }
+
+    private static List<MonitorRuleResponse> toRuleResponses(List<ValidationRule> rules) {
+        if (rules == null) {
+            return List.of();
+        }
+        return rules.stream()
+                .map(rule -> new MonitorRuleResponse(
+                        rule.source(),
+                        rule.jsonPath(),
+                        rule.operator() != null ? rule.operator().name() : null,
+                        rule.expectedValue(),
+                        rule.arrayMode() != null ? rule.arrayMode().name() : null,
+                        toCompareResponse(rule.compare())))
+                .toList();
+    }
+
+    private static MonitorCompareResponse toCompareResponse(CompareReference compare) {
+        if (compare == null) {
+            return null;
+        }
+        return new MonitorCompareResponse(compare.source(), compare.jsonPath());
     }
 }

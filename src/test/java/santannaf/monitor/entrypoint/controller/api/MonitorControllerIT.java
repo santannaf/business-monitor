@@ -8,7 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @TestPropertySource(locations = "classpath:application-monitor-it.properties")
 class MonitorControllerIT {
 
@@ -47,6 +49,13 @@ class MonitorControllerIT {
                 .willReturn(WireMock.aResponse().withStatus(200).withBody("{\"status\":\"FAIL\"}")));
         WIREMOCK.stubFor(WireMock.get("/oms")
                 .willReturn(WireMock.aResponse().withStatus(200).withBody("{\"active\":true}")));
+        WIREMOCK.stubFor(WireMock.get("/array-it")
+                .willReturn(WireMock.aResponse().withStatus(200).withBody(
+                        "{\"content\":[{\"state\":\"ACTIVE\"},{\"state\":\"ACTIVE\"}]}")));
+        WIREMOCK.stubFor(WireMock.get("/compare-one")
+                .willReturn(WireMock.aResponse().withStatus(200).withBody("{\"ITEM_ONE\":\"OK\"}")));
+        WIREMOCK.stubFor(WireMock.get("/compare-two")
+                .willReturn(WireMock.aResponse().withStatus(200).withBody("{\"ITEM_TWO\":\"OK\"}")));
     }
 
     @DynamicPropertySource
@@ -77,16 +86,16 @@ class MonitorControllerIT {
     }
 
     @Test
-    void listMonitorsReturnsAllFourMonitors() {
+    void listMonitorsReturnsAllConfiguredMonitors() {
         ResponseEntity<List<MonitorSummaryResponse>> response = restTemplate.exchange(
                 "/api/monitors", HttpMethod.GET, null,
                 new ParameterizedTypeReference<List<MonitorSummaryResponse>>() {
                 });
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(4);
+        assertThat(response.getBody()).hasSize(6);
         assertThat(response.getBody()).extracting(MonitorSummaryResponse::id)
-                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms");
+                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms", "array-it", "compare-it");
     }
 
     @Test
@@ -109,7 +118,15 @@ class MonitorControllerIT {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().id()).isEqualTo("saldo");
-        assertThat(response.getBody().method()).isEqualTo("GET");
+        assertThat(response.getBody().expectedHttpStatus()).isEqualTo(200);
+        assertThat(response.getBody().requests()).hasSize(1);
+        assertThat(response.getBody().requests().get(0).id()).isEqualTo("primary");
+        assertThat(response.getBody().requests().get(0).method()).isEqualTo("GET");
+        assertThat(response.getBody().rules()).hasSize(1);
+        assertThat(response.getBody().rules().get(0).source()).isEqualTo("primary");
+        assertThat(response.getBody().rules().get(0).jsonPath()).isEqualTo("$.status");
+        assertThat(response.getBody().rules().get(0).operator()).isEqualTo("EQUALS");
+        assertThat(response.getBody().rules().get(0).expectedValue()).isEqualTo("OK");
     }
 
     @Test
@@ -130,7 +147,7 @@ class MonitorControllerIT {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).extracting(TeamSummaryResponse::name)
-                .containsExactlyInAnyOrder("Saldo", "Ordens", "Dividendos", "OMS");
+                .containsExactlyInAnyOrder("Saldo", "Ordens", "Dividendos", "OMS", "ArrayIT", "CompareIT");
         assertThat(response.getBody()).allMatch(team -> team.monitorCount() == 1);
     }
 
@@ -174,5 +191,32 @@ class MonitorControllerIT {
 
         assertThat(response.getStatusCode().value()).isEqualTo(404);
         assertThat(response.getBody().code()).isEqualTo("MONITOR_NOT_FOUND");
+    }
+
+    @Test
+    void executeArrayModeMonitorReturnsOk() {
+        ResponseEntity<MonitorDetailResponse> response = restTemplate.postForEntity(
+                "/api/monitors/array-it/execute", null, MonitorDetailResponse.class);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().status()).isEqualTo(MonitorStatus.OK);
+        assertThat(response.getBody().requests()).hasSize(1);
+        assertThat(response.getBody().rules()).hasSize(1);
+        assertThat(response.getBody().rules().get(0).arrayMode()).isEqualTo("ALL");
+    }
+
+    @Test
+    void executeCompareMonitorReturnsOk() {
+        ResponseEntity<MonitorDetailResponse> response = restTemplate.postForEntity(
+                "/api/monitors/compare-it/execute", null, MonitorDetailResponse.class);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().status()).isEqualTo(MonitorStatus.OK);
+        assertThat(response.getBody().requests()).hasSize(2);
+        assertThat(response.getBody().requests()).extracting(req -> req.id())
+                .containsExactly("one", "two");
+        assertThat(response.getBody().rules()).hasSize(1);
+        assertThat(response.getBody().rules().get(0).compare()).isNotNull();
+        assertThat(response.getBody().rules().get(0).compare().source()).isEqualTo("two");
     }
 }

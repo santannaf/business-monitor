@@ -1,6 +1,7 @@
 package santannaf.monitor.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import santannaf.monitor.entities.ArrayMode;
 import santannaf.monitor.entities.MonitorSeverity;
 import santannaf.monitor.entities.ValidationOperator;
 
@@ -39,8 +40,8 @@ public record BusinessMonitorProperties(
             boolean enabled,
             MonitorSeverity severity,
             ScheduleProperties schedule,
-            RequestProperties request,
-            ValidationProperties validation
+            List<RequestProperties> requests,
+            ValidationPlanProperties validation
     ) {
     }
 
@@ -48,6 +49,7 @@ public record BusinessMonitorProperties(
     }
 
     public record RequestProperties(
+            String id,
             String method,
             String url,
             int connectTimeoutMillis,
@@ -55,11 +57,25 @@ public record BusinessMonitorProperties(
     ) {
     }
 
-    public record ValidationProperties(
+    public record ValidationPlanProperties(
             int expectedHttpStatus,
+            List<RuleProperties> rules
+    ) {
+    }
+
+    public record RuleProperties(
+            String source,
             String jsonPath,
             ValidationOperator operator,
-            String expectedValue
+            String expectedValue,
+            ArrayMode arrayMode,
+            CompareProperties compare
+    ) {
+    }
+
+    public record CompareProperties(
+            String source,
+            String jsonPath
     ) {
     }
 }

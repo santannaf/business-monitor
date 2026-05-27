@@ -70,7 +70,7 @@ class ListTeamsUseCaseTest {
                 true,
                 MonitorSeverity.URGENT,
                 null,
-                null,
+                List.of(),
                 null
         );
     }

@@ -16,7 +16,7 @@ class GetDashboardConfigUseCaseTest {
         BusinessMonitorProperties.DashboardProperties dashboard =
                 new BusinessMonitorProperties.DashboardProperties("Business Monitor", 30);
         BusinessMonitorProperties.SchedulerProperties scheduler =
-                new BusinessMonitorProperties.SchedulerProperties(4, ZoneId.of("UTC"));
+                new BusinessMonitorProperties.SchedulerProperties(ZoneId.of("UTC"));
         BusinessMonitorProperties properties = new BusinessMonitorProperties(
                 dashboard, scheduler, List.of());
         GetDashboardConfigUseCase useCase = new GetDashboardConfigUseCase(properties);

@@ -77,7 +77,7 @@ class GetMonitorUseCaseTest {
                 true,
                 MonitorSeverity.URGENT,
                 null,
-                null,
+                java.util.List.of(),
                 null
         );
     }

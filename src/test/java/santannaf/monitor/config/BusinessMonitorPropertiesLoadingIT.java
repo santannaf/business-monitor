@@ -43,30 +43,30 @@ class BusinessMonitorPropertiesLoadingIT {
     }
 
     @Test
-    void propertiesContainAllFourMonitorEntries() {
-        assertThat(properties.monitors()).hasSize(4);
+    void propertiesContainAllMonitorEntries() {
+        assertThat(properties.monitors()).hasSize(6);
         assertThat(properties.monitors()).extracting(BusinessMonitorProperties.MonitorProperties::id)
-                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms");
+                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms", "array-it", "compare-it");
     }
 
     @Test
     void catalogReflectsAllEnabledMonitors() {
         List<MonitorDefinition> all = definitionsProvider.findAll();
-        assertThat(all).hasSize(4);
+        assertThat(all).hasSize(6);
         assertThat(all).extracting(MonitorDefinition::id)
-                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms");
-        assertThat(definitionsProvider.findEnabled()).hasSize(4);
+                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms", "array-it", "compare-it");
+        assertThat(definitionsProvider.findEnabled()).hasSize(6);
         assertThat(all).extracting(MonitorDefinition::team)
-                .containsExactlyInAnyOrder("Saldo", "Ordens", "Dividendos", "OMS");
+                .containsExactlyInAnyOrder("Saldo", "Ordens", "Dividendos", "OMS", "ArrayIT", "CompareIT");
     }
 
     @Test
     void stateRepositoryHasAwaitingEntriesForAllMonitors() {
         List<MonitorCurrentState> states = listStatesProvider.findAll();
-        assertThat(states).hasSize(4);
+        assertThat(states).hasSize(6);
         assertThat(states).allMatch(MonitorCurrentState::awaitingFirstExecution);
         assertThat(states).extracting(MonitorCurrentState::monitorId)
-                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms");
+                .containsExactlyInAnyOrder("saldo", "ordens", "dividendos", "oms", "array-it", "compare-it");
 
         Optional<MonitorCurrentState> saldo = findStateProvider.findById("saldo");
         assertThat(saldo).isPresent();

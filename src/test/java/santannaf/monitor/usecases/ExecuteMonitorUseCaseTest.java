@@ -80,7 +80,7 @@ class ExecuteMonitorUseCaseTest {
                 true,
                 MonitorSeverity.URGENT,
                 null,
-                null,
+                java.util.List.of(),
                 null
         );
     }

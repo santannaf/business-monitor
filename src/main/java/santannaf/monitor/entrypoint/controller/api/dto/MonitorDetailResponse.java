@@ -4,6 +4,7 @@ import santannaf.monitor.entities.MonitorSeverity;
 import santannaf.monitor.entities.MonitorStatus;
 
 import java.time.Instant;
+import java.util.List;
 
 public record MonitorDetailResponse(
         String id,
@@ -13,14 +14,9 @@ public record MonitorDetailResponse(
         MonitorSeverity severity,
         boolean enabled,
         String cron,
-        String method,
-        String url,
-        int connectTimeoutMillis,
-        int readTimeoutMillis,
         int expectedHttpStatus,
-        String jsonPath,
-        String operator,
-        String expectedValue,
+        List<MonitorRequestResponse> requests,
+        List<MonitorRuleResponse> rules,
         MonitorStatus status,
         boolean awaitingFirstExecution,
         Instant lastExecutionAt,

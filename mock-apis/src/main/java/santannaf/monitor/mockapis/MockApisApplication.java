@@ -20,6 +20,10 @@ public final class MockApisApplication {
         OrdersUnprocessedMock.register(server);
         DividendsReconciliationMock.register(server);
         OmsFixSessionsMock.register(server);
+        ArrayValidationMock.register(server);
+        ValidateOneMock.register(server);
+        ValidateTwoMock.register(server);
+        MultiValidationMock.register(server);
 
         server.setExecutor(null);
         server.start();
@@ -30,5 +34,9 @@ public final class MockApisApplication {
         System.out.println("  " + OrdersUnprocessedMock.METHOD + " " + OrdersUnprocessedMock.PATH);
         System.out.println("  " + DividendsReconciliationMock.METHOD + " " + DividendsReconciliationMock.PATH);
         System.out.println("  " + OmsFixSessionsMock.METHOD + " " + OmsFixSessionsMock.PATH);
+        System.out.println("  " + ArrayValidationMock.METHOD + " " + ArrayValidationMock.PATH);
+        System.out.println("  " + ValidateOneMock.METHOD + " " + ValidateOneMock.PATH);
+        System.out.println("  " + ValidateTwoMock.METHOD + " " + ValidateTwoMock.PATH);
+        System.out.println("  " + MultiValidationMock.METHOD + " " + MultiValidationMock.PATH);
     }
 }
